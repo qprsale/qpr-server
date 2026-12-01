@@ -96,6 +96,7 @@ function createEngine(opt) {
     const p = partOf(s, c, k); if (!p) return [];
     let qs = p.questions.map(q => ({ qid: q.qid, no: q.no, type: q.type, text: q.text, rows: q.rows || null, marks: q.marks || null, head: q.head || null,
       img: q.img || null, oimg: q.oimg || null,
+      multi: q.type === 'obj' && q.multi ? true : null,
       options: q.type === 'obj' ? q.options.map((t, i) => ({ i, t })) : null }));
     if (s.exam.shuffleOptions) qs.forEach(q => { if (q.options) q.options = seeded(c.token + q.qid, q.options); });
     /* shuffle within each subject section, the sections keep their order */
@@ -205,7 +206,10 @@ function createEngine(opt) {
         const putAnswer = (qid, value) => {
           const q = partOf(s, c, k).questions.find(x => x.qid === qid); if (!q) return false;
           let v = value;
-          if (q.type === 'obj') v = v === null || v === '' ? null : Number.isInteger(v) && v >= 0 && v < q.options.length ? v : null;
+          if (q.type === 'obj') {
+            if (Array.isArray(v)) { v = [...new Set(v.filter(x => Number.isInteger(x) && x >= 0 && x < q.options.length))].sort((a, b) => a - b); if (!v.length) v = null; else if (v.length === 1 && !q.multi) v = v[0]; }
+            else v = v === null || v === '' ? null : Number.isInteger(v) && v >= 0 && v < q.options.length ? v : null;
+          }
           else if (v && typeof v === 'object') v = Object.fromEntries(Object.entries(v).slice(0, 20).map(([kk, vv]) => [String(kk).slice(0, 20), String(vv || '').slice(0, 20000)]));
           else v = String(v || '').slice(0, 20000);
           c.answers[qid] = v; return true;
@@ -272,7 +276,7 @@ function createEngine(opt) {
           return send(res, 200, { id: s.id, code: s.code, closed: s.closed, now: now(), startAt: startAt(s) || null, fixed: !!s.exam.fixed, endAt: windowEnd(s, null, s.exam.parts.length - 1), title: s.exam.title, parts: s.exam.parts.map(pt => ({ name: pt.name, minutes: pt.minutes })),
             candidates: Object.values(s.candidates).map(c => { settle(s, c); return { token: c.token, anon: c.anon, name: c.name, iga: c.iga, set: c.set, joined: c.joined,
               parts: s.exam.parts.map((pt, k) => ({ state: stateOf(s, c, k), deadline: deadline(s, c, k), extra: c.extra[k] || 0,
-                answered: partOf(s, c, k).questions.filter(q => { const v = c.answers[q.qid]; return v !== undefined && v !== null && v !== '' && !(typeof v === 'object' && !Object.values(v).some(Boolean)); }).length,
+                answered: partOf(s, c, k).questions.filter(q => { const v = c.answers[q.qid]; return v !== undefined && v !== null && v !== '' && (Array.isArray(v) ? v.length > 0 : !(typeof v === 'object' && !Object.values(v).some(Boolean))); }).length,
                 total: partOf(s, c, k).questions.length })),
               left: c.events.filter(e => e.type === 'left').length, shots: c.events.filter(e => e.type === 'screenshot-key').length }; }) });
         }

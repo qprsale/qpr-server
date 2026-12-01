@@ -1,0 +1,27 @@
+ONLINE TEST SERVER - COMPLETE UPDATED FOLDER (Render)
+-----------------------------------------------------
+This folder is the COMPLETE online-test server. You can replace ALL files in
+your GitHub repo with these.
+
+What actually changed this revision (inside exam-engine.js) - multi-answer
+("more than one correct") support in the online test:
+  1. the candidate page now shows check-boxes ("Choose all that apply") for
+     multi-answer questions, and
+  2. a candidate's multiple selections are now stored correctly (earlier they
+     were dropped and saved as blank).
+
+Files in this folder:
+  exam-engine.js            <- CHANGED (the fix)
+  server.js                 (unchanged)
+  test-page.html            (unchanged)
+  render.yaml               (unchanged)
+  package.json              (unchanged)
+  public/updates/READ ME.txt (unchanged)
+
+How to apply:
+  1. Open your GitHub repo for the online-test server.
+  2. Upload / replace these files (at minimum exam-engine.js; replacing all is fine).
+  3. Commit. Render auto-deploys the new commit - wait for the deploy to finish.
+
+No change is needed to render.yaml, server.js or any environment variable
+(ADMIN_KEY etc. stay the same).
