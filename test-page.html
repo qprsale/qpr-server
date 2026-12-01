@@ -32,6 +32,7 @@ textarea{min-height:120px;resize:vertical}
 .q{scroll-margin-top:84px}.q .qh{display:flex;gap:10px;align-items:baseline}.q .qn{font-weight:700;min-width:30px}
 .q .qt{white-space:pre-wrap}.q .qt .ln{display:block}.q .qt .ln.sp{margin-top:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;margin:8px 0 0;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink);cursor:pointer}
+.qfig{margin:8px 0;text-align:left}.qfig img{height:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}.optfig{display:block;height:auto;margin:6px 0 2px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff}
 .opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink2);display:grid;place-items:center;font-weight:700;font-size:14px}
 .opt.on{border-color:var(--brand);background:var(--brand2)}.opt.on .l{background:var(--brand);border-color:var(--brand);color:#fff}
 .sub{margin-top:12px}.sub label{margin:8px 0 4px;font-size:14px}
@@ -71,6 +72,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/__(.+?)__/g, '<u>$1</u>');
 const SUB = /^\s*(?:\(?[A-Za-z]\)|[A-Za-z][.)]|\(?(?:i|ii|iii|iv|v|vi)\)|(?:i|ii|iii|iv|v|vi)[.)])\s+\S/i;
 const qtext = t => String(t || '').split('\n').map((l, k) => `<span class="ln${k && SUB.test(l) ? ' sp' : ''}">${rich(l) || '&nbsp;'}</span>`).join('');
+/* question / option figures sent by the desktop app (data-URL images) */
+const figHTML = arr => (arr && arr.length) ? arr.map(im => (im && im.u) ? `<div class="qfig"><img src="${esc(im.u)}" alt="" style="max-width:${Math.min(im.px || 300, 340)}px"></div>` : '').join('') : '';
+const optFigHTML = im => (im && im.u) ? `<img class="optfig" src="${esc(im.u)}" alt="" style="max-width:${Math.min((im.px || 220) * 0.9, 240)}px">` : '';
 const params = new URLSearchParams(location.search);
 const KEY = 'qpr-online-token';
 const linkCode = String(params.get('c') || '').trim().toUpperCase();
@@ -166,8 +170,9 @@ function showPart(k) {
 function qHTML(q, i) {
   const v = me.answers[q.qid];
   let body = '';
-  if (q.type === 'obj' && q.multi) { const arr = Array.isArray(v) ? v : []; body = '<div class="multi-note">Choose all that apply.</div>' + q.options.map((o, j) => `<button class="opt ${arr.includes(o.i) ? 'on' : ''}" data-q="${esc(q.qid)}" data-i="${o.i}" data-multi="1"><span class="l box">${'ABCDEFGH'[j]}</span><span>${rich(o.t)}</span></button>`).join(''); }
-  else if (q.type === 'obj') body = q.options.map((o, j) => `<button class="opt ${v === o.i ? 'on' : ''}" data-q="${esc(q.qid)}" data-i="${o.i}"><span class="l">${'ABCDEFGH'[j]}</span><span>${rich(o.t)}</span></button>`).join('');
+  const oi = j => (q.oimg && q.oimg[j]) ? optFigHTML(q.oimg[j]) : '';
+  if (q.type === 'obj' && q.multi) { const arr = Array.isArray(v) ? v : []; body = '<div class="multi-note">Choose all that apply.</div>' + q.options.map((o, j) => `<button class="opt ${arr.includes(o.i) ? 'on' : ''}" data-q="${esc(q.qid)}" data-i="${o.i}" data-multi="1"><span class="l box">${'ABCDEFGH'[j]}</span><span>${rich(o.t)}${oi(o.i)}</span></button>`).join(''); }
+  else if (q.type === 'obj') body = q.options.map((o, j) => `<button class="opt ${v === o.i ? 'on' : ''}" data-q="${esc(q.qid)}" data-i="${o.i}"><span class="l">${'ABCDEFGH'[j]}</span><span>${rich(o.t)}${oi(o.i)}</span></button>`).join('');
   else if (q.type === 'fib') body = `<div class="sub"><input type="text" class="fibin" data-q="${esc(q.qid)}" value="${esc(typeof v === 'string' ? v : '')}" placeholder="Type your answer" autocomplete="off"></div>`;
   else {
     const rows = q.rows && q.rows.length ? q.rows : null, obj = v && typeof v === 'object' ? v : {};
@@ -175,7 +180,8 @@ function qHTML(q, i) {
       : `<div class="sub"><textarea data-q="${esc(q.qid)}" rows="6" aria-label="Your answer">${esc(typeof v === 'string' ? v : '')}</textarea></div>`;
     body += `<div class="photos" id="ph_${esc(q.qid)}">${photosHTML(q.qid)}</div>`;
   }
-  return `<div class="card q" id="q${i}"><div class="qh"><span class="qn">${esc(q.no || i + 1)}.</span><div class="qt">${qtext(q.text)}</div></div>${body}</div>`;
+  const qal = (q.align === 'left' || q.align === 'center' || q.align === 'right') ? q.align : 'justify';
+  return `<div class="card q" id="q${i}"><div class="qh"><span class="qn">${esc(q.no || i + 1)}.</span><div class="qt" style="text-align:${qal}">${qtext(q.text)}${figHTML(q.img)}</div></div>${body}</div>`;
 }
 function photosHTML(qid) {
   const l = (me.uploads && me.uploads[qid]) || [];

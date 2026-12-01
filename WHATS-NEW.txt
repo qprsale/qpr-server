@@ -1,0 +1,16 @@
+qpr-server-complete — current as of revision 1.0.76 / 3.9.64
+============================================================
+Online-exam server files for Render (qpr-server).
+
+Already included from earlier:
+  - Images show in the online exam (question & option figures).
+  - Multi-answer questions ("more than one correct") use checkboxes
+    ("Choose all that apply").
+
+New in this copy:
+  - Online questions now follow the paper's text alignment (default Justify,
+    or Left / Center / Right per question).
+
+To apply: replace the files in your Render repo (qpr-server) with these and
+redeploy. Until you redeploy, your current online server keeps working as-is;
+only the question-text alignment is added by this update.

@@ -95,6 +95,7 @@ function createEngine(opt) {
   const viewPart = (s, c, k) => {
     const p = partOf(s, c, k); if (!p) return [];
     let qs = p.questions.map(q => ({ qid: q.qid, no: q.no, type: q.type, text: q.text, rows: q.rows || null, marks: q.marks || null, head: q.head || null,
+      img: q.img || null, oimg: q.oimg || null,
       options: q.type === 'obj' ? q.options.map((t, i) => ({ i, t })) : null }));
     if (s.exam.shuffleOptions) qs.forEach(q => { if (q.options) q.options = seeded(c.token + q.qid, q.options); });
     /* shuffle within each subject section, the sections keep their order */
